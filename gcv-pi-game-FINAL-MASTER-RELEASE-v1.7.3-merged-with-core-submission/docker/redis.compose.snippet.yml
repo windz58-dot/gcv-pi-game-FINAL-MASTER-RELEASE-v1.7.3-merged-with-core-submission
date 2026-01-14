@@ -1,0 +1,10 @@
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  backend:
+    environment:
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=<SET_IN_SECRET_MANAGER>

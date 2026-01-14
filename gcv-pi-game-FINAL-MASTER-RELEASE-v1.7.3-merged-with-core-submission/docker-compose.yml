@@ -1,0 +1,30 @@
+services:
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+
+  backend:
+    build: ./apps/backend
+    environment:
+      - PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - SESSION_SECRET=${SESSION_SECRET:-pilot_secret_change_me}
+      - MINT_INTENT_SECRET=${MINT_INTENT_SECRET:-pilot_mint_intent_change_me}
+      - RATE_LIMIT_PER_IP_PER_MINUTE=${RATE_LIMIT_PER_IP_PER_MINUTE:-120}
+      - ABUSE_BLOCK_THRESHOLD=${ABUSE_BLOCK_THRESHOLD:-50}
+    volumes:
+      - ./config:/app/config:ro
+    ports:
+      - "3000:3000"
+    depends_on:
+      - redis
+
+  frontend:
+    build: ./apps/frontend
+    environment:
+      - VITE_API_BASE=http://backend:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend

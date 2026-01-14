@@ -1,0 +1,42 @@
+# Governance Controls — Season Pass (v1.7)
+# Safe defaults for Pi / internal pilots. All features are optional and reversible.
+
+season:
+  activeId: "S1"
+  name: "Genesis"
+  startsAt: "2026-01-01T00:00:00Z"
+  endsAt: "2026-03-31T23:59:59Z"
+
+vipSeasonPass:
+  enabled: true
+  minting:
+    enabled: true
+    # Program/collection identifiers are injected by Pi operators (no hardcoding).
+    collectionMint: "<SET_BY_PI>"
+    mintPrice: "<SET_BY_PI>"
+    maxSupply: "<SET_BY_PI>"
+  gating:
+    # Only minting/holding the Season Pass NFT grants VIP access
+    requirePassForVip: true
+    passSeasonBound: true
+  attempts:
+    # VIP pass grants 6 attempts per window
+    vipAttemptsPerWindow: 6
+    window: "daily"  # daily | weekly | season
+    sessionTtlSeconds: 300
+    abandonPolicy: "count_as_used"  # count_as_used | release_after_ttl
+  rewards:
+    enabled: true
+    model: "vip_pool"  # vip_pool | small_multiplier
+    vipPoolShareBps: 2500     # 25% of configured pool (example)
+    multiplierBps: 1200       # 1.2x (only if model=small_multiplier)
+    hardCapPerUser: "<SET_BY_PI>"
+
+security:
+  rateLimitPerIpPerMinute: 120
+  requireIdentityHeader: true
+  identityHeader: "x-pi-user-id"
+  log:
+    redactHeaders: ["authorization","cookie","x-pi-auth"]
+    hashUserId: true
+    storeIp: false

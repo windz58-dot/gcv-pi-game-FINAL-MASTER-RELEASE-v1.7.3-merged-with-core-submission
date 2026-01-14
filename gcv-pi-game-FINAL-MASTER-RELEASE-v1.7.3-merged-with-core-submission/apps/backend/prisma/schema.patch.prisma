@@ -1,0 +1,48 @@
+/**
+ * Prisma patch (v1.7.2)
+ * Add attempt + idempotency tables for Postgres-backed concurrency.
+ *
+ * Merge into your existing schema.prisma.
+ */
+
+model AttemptCounter {
+  id          String   @id @default(cuid())
+  wallet      String
+  game        String
+  windowKey   String
+  seasonId    String
+  used        Int      @default(0)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([wallet, game, windowKey])
+  @@index([seasonId])
+}
+
+model AttemptReservation {
+  id          String   @id @default(cuid())
+  wallet      String
+  game        String
+  windowKey   String
+  seasonId    String
+  reservedAt  DateTime @default(now())
+  expiresAt   DateTime
+  status      String   @default("reserved") // reserved | finalized | released | expired
+  idemKey     String?  // optional idempotency binding
+
+  @@index([expiresAt])
+  @@index([wallet, game, windowKey])
+}
+
+model IdempotencyRecord {
+  id          String   @id @default(cuid())
+  scopeHash   String   @unique
+  wallet      String
+  route       String
+  idemKey     String
+  statusCode  Int
+  response    Json
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+}
